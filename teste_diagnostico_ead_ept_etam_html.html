@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teste Diagnóstico de Proficiência Docente em EaD na EPT - ETAM</title>
+  <style>
+    :root {
+      --azul: #0b2d4d;
+      --azul-claro: #1d5d89;
+      --dourado: #d4a017;
+      --cinza: #f4f6f8;
+      --texto: #1f2933;
+      --verde: #1f8a5b;
+      --vermelho: #b42318;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--cinza);
+      color: var(--texto);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--azul), var(--azul-claro));
+      color: white;
+      padding: 32px 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      color: var(--azul);
+      border-left: 6px solid var(--dourado);
+      padding-left: 10px;
+      margin-top: 0;
+    }
+
+    h3 {
+      color: var(--azul-claro);
+      margin-top: 22px;
+    }
+
+    .question {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .question p {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      margin: 8px 0;
+      cursor: pointer;
+    }
+
+    input[type="radio"] {
+      margin-right: 8px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .progress-box {
+      background: white;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 14px 18px;
+      border-bottom: 1px solid #ddd;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .bar {
+      height: 12px;
+      background: #d9e2ec;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--verde);
+      transition: width 0.3s ease;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 8px 4px 0 0;
+    }
+
+    #gerarRelatorio {
+      background: var(--azul);
+      color: white;
+    }
+
+    #gerarRelatorio:disabled {
+      background: #9aa6b2;
+      cursor: not-allowed;
+    }
+
+    #limpar {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    #imprimir {
+      background: var(--dourado);
+      color: #111827;
+    }
+
+    .alerta {
+      color: var(--vermelho);
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .resultado {
+      display: none;
+      border: 2px solid var(--azul);
+      background: #ffffff;
+    }
+
+    .perfil {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--azul);
+    }
+
+    .score {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--verde);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid #d0d7de;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--azul);
+      color: white;
+    }
+
+    .small {
+      font-size: 0.9rem;
+      color: #52616b;
+    }
+
+    @media print {
+      .progress-box, #gerarRelatorio, #limpar, #imprimir { display: none; }
+      body { background: white; }
+      .card { box-shadow: none; border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Teste Diagnóstico de Proficiência Docente em EaD na EPT</h1>
+    <p>Contexto ETAM – Formação técnica para militares da Marinha em âmbito nacional</p>
+  </header>
+
+  <div class="progress-box">
+    <strong>Progresso:</strong> <span id="progressoTexto">0%</span> respondido
+    <div class="bar"><div class="bar-fill" id="barra"></div></div>
+  </div>
+
+  <main>
+    <section class="card">
+      <h2>Identificação</h2>
+      <label>Nome do docente:</label>
+      <input type="text" id="nomeDocente" placeholder="Digite seu nome completo" required />
+      <label>Área de atuação:</label>
+      <input type="text" id="areaDocente" placeholder="Ex.: Automação, Mecânica Industrial, Estruturas Navais, Metalurgia/Solda" required />
+      <p class="small">Este teste é diagnóstico e tem finalidade formativa. O objetivo é identificar necessidades de capacitação, não classificar o docente de forma punitiva.</p>
+    </section>
+
+    <form id="testeForm">
+      <section class="card">
+        <h2>Dimensão 1 – Competências Digitais Básicas</h2>
+        <div class="question">
+          <p>1. Qual seu nível de familiaridade com ferramentas digitais educacionais?</p>
+          <label><input type="radio" name="q1" value="0"> Nenhuma experiência</label>
+          <label><input type="radio" name="q1" value="1"> Uso básico</label>
+          <label><input type="radio" name="q1" value="2"> Uso intermediário</label>
+          <label><input type="radio" name="q1" value="3"> Uso avançado</label>
+          <label><input type="radio" name="q1" value="4"> Desenvolvo soluções digitais</label>
+        </div>
+        <div class="question">
+          <p>2. Você consegue compartilhar arquivos, participar de videoconferências e usar nuvem?</p>
+          <label><input type="radio" name="q2" value="0"> Não consigo</label>
+          <label><input type="radio" name="q2" value="1"> Consigo com muita ajuda</label>
+          <label><input type="radio" name="q2" value="2"> Consigo parcialmente</label>
+          <label><input type="radio" name="q2" value="3"> Consigo com autonomia</label>
+          <label><input type="radio" name="q2" value="4"> Consigo e oriento outros docentes</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Dimensão 2 – Uso do Moodle e AVA</h2>
+        <div class="question">
+          <p>3. Qual seu nível de experiência no Moodle ou outro Ambiente Virtual de Aprendizagem?</p>
+          <label><input type="radio" name="q3" value="0"> Nunca utilizei</label>
+          <label><input type="radio" name="q3" value="1"> Apenas acesso materiais</label>
+          <label><input type="radio" name="q3" value="2"> Crio atividades simples</label>
+          <label><input type="radio" name="q3" value="3"> Organizo disciplinas completas</label>
+          <label><input type="radio" name="q3" value="4"> Desenvolvo recursos avançados e acompanho relatórios</label>
+        </div>
+        <div class="question">
+          <p>4. Você sabe utilizar fóruns, tarefas, questionários, glossários, lições ou H5P?</p>
+          <label><input type="radio" name="q4" value="0"> Não utilizo esses recursos</label>
+          <label><input type="radio" name="q4" value="1"> Conheço, mas não aplico</label>
+          <label><input type="radio" name="q4" value="2"> Uso alguns recursos básicos</label>
+          <label><input type="radio" name="q4" value="3"> Uso vários recursos em minhas aulas</label>
+          <label><input type="radio" name="q4" value="4"> Uso recursos avançados, interativos e adaptativos</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Dimensão 3 – Mediação Pedagógica Online</h2>
+        <div class="question">
+          <p>5. Como você acompanha estudantes em atividades online?</p>
+          <label><input type="radio" name="q5" value="0"> Não acompanho online</label>
+          <label><input type="radio" name="q5" value="1"> Apenas envio materiais</label>
+          <label><input type="radio" name="q5" value="2"> Respondo dúvidas pontuais</label>
+          <label><input type="radio" name="q5" value="3"> Acompanho participação e desempenho</label>
+          <label><input type="radio" name="q5" value="4"> Desenvolvo estratégias de engajamento e intervenção</label>
+        </div>
+        <div class="question">
+          <p>6. Você consegue estimular participação em fóruns, debates e atividades colaborativas?</p>
+          <label><input type="radio" name="q6" value="0"> Não consigo</label>
+          <label><input type="radio" name="q6" value="1"> Tenho muita dificuldade</label>
+          <label><input type="radio" name="q6" value="2"> Consigo parcialmente</label>
+          <label><input type="radio" name="q6" value="3"> Consigo com segurança</label>
+          <label><input type="radio" name="q6" value="4"> Consigo e crio estratégias contínuas de engajamento</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Dimensão 4 – Metodologias Ativas na EPT</h2>
+        <div class="question">
+          <p>7. Você utiliza metodologias ativas, como estudo de caso, projetos, PBL ou sala invertida?</p>
+          <label><input type="radio" name="q7" value="0"> Nunca utilizo</label>
+          <label><input type="radio" name="q7" value="1"> Utilizo raramente</label>
+          <label><input type="radio" name="q7" value="2"> Utilizo às vezes</label>
+          <label><input type="radio" name="q7" value="3"> Utilizo frequentemente</label>
+          <label><input type="radio" name="q7" value="4"> Planejo minhas aulas com base nessas metodologias</label>
+        </div>
+        <div class="question">
+          <p>8. Você consegue transformar uma aula técnica tradicional em uma atividade prática online ou híbrida?</p>
+          <label><input type="radio" name="q8" value="0"> Não consigo</label>
+          <label><input type="radio" name="q8" value="1"> Consigo apenas com apoio intenso</label>
+          <label><input type="radio" name="q8" value="2"> Consigo parcialmente</label>
+          <label><input type="radio" name="q8" value="3"> Consigo com autonomia</label>
+          <label><input type="radio" name="q8" value="4"> Consigo e apoio outros docentes nesse processo</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Dimensão 5 – Avaliação na EaD</h2>
+        <div class="question">
+          <p>9. Como você realiza avaliações online?</p>
+          <label><input type="radio" name="q9" value="0"> Não realizo</label>
+          <label><input type="radio" name="q9" value="1"> Apenas provas objetivas</label>
+          <label><input type="radio" name="q9" value="2"> Uso tarefas e questionários</label>
+          <label><input type="radio" name="q9" value="3"> Uso instrumentos variados e feedback</label>
+          <label><input type="radio" name="q9" value="4"> Uso avaliação formativa, rubricas e acompanhamento contínuo</label>
+        </div>
+        <div class="question">
+          <p>10. Você utiliza feedback individualizado para orientar a melhoria do estudante?</p>
+          <label><input type="radio" name="q10" value="0"> Nunca</label>
+          <label><input type="radio" name="q10" value="1"> Raramente</label>
+          <label><input type="radio" name="q10" value="2"> Às vezes</label>
+          <label><input type="radio" name="q10" value="3"> Frequentemente</label>
+          <label><input type="radio" name="q10" value="4"> Sempre, com critérios claros e rubricas</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Dimensão 6 – Produção de Conteúdo Digital</h2>
+        <div class="question">
+          <p>11. Que tipo de material digital você produz?</p>
+          <label><input type="radio" name="q11" value="0"> Não produzo materiais digitais</label>
+          <label><input type="radio" name="q11" value="1"> Slides simples</label>
+          <label><input type="radio" name="q11" value="2"> Videoaulas ou apostilas digitais</label>
+          <label><input type="radio" name="q11" value="3"> Conteúdos interativos</label>
+          <label><input type="radio" name="q11" value="4"> Simulações, H5P, vídeos interativos ou trilhas digitais</label>
+        </div>
+        <div class="question">
+          <p>12. Você consegue produzir conteúdo técnico digital para áreas como automação, mecânica, estruturas navais, metalurgia ou solda?</p>
+          <label><input type="radio" name="q12" value="0"> Não consigo</label>
+          <label><input type="radio" name="q12" value="1"> Consigo apenas com modelos prontos</label>
+          <label><input type="radio" name="q12" value="2"> Consigo produzir materiais básicos</label>
+          <label><input type="radio" name="q12" value="3"> Consigo produzir materiais contextualizados</label>
+          <label><input type="radio" name="q12" value="4"> Consigo produzir materiais interativos e aplicados à EPT</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Dimensão 7 – Ensino por Competências na EPT</h2>
+        <div class="question">
+          <p>13. Você conhece e aplica o ensino por competências?</p>
+          <label><input type="radio" name="q13" value="0"> Não conheço</label>
+          <label><input type="radio" name="q13" value="1"> Conheço superficialmente</label>
+          <label><input type="radio" name="q13" value="2"> Conheço parcialmente</label>
+          <label><input type="radio" name="q13" value="3"> Aplico em minhas aulas</label>
+          <label><input type="radio" name="q13" value="4"> Desenvolvo atividades e avaliações por competências</label>
+        </div>
+        <div class="question">
+          <p>14. Você consegue criar situações-problema ligadas à realidade técnica da Marinha?</p>
+          <label><input type="radio" name="q14" value="0"> Não consigo</label>
+          <label><input type="radio" name="q14" value="1"> Consigo com muita ajuda</label>
+          <label><input type="radio" name="q14" value="2"> Consigo parcialmente</label>
+          <label><input type="radio" name="q14" value="3"> Consigo com autonomia</label>
+          <label><input type="radio" name="q14" value="4"> Consigo integrar teoria, prática, segurança e desempenho profissional</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Dimensão 8 – Inteligência Artificial Aplicada à Educação</h2>
+        <div class="question">
+          <p>15. Você utiliza IA para apoiar atividades educacionais?</p>
+          <label><input type="radio" name="q15" value="0"> Nunca utilizei</label>
+          <label><input type="radio" name="q15" value="1"> Já testei</label>
+          <label><input type="radio" name="q15" value="2"> Uso ocasionalmente</label>
+          <label><input type="radio" name="q15" value="3"> Uso frequentemente</label>
+          <label><input type="radio" name="q15" value="4"> Integro IA ao planejamento, avaliação e personalização</label>
+        </div>
+        <div class="question">
+          <p>16. Você sabe usar IA com responsabilidade, considerando ética, privacidade e LGPD?</p>
+          <label><input type="radio" name="q16" value="0"> Não sei</label>
+          <label><input type="radio" name="q16" value="1"> Tenho noção inicial</label>
+          <label><input type="radio" name="q16" value="2"> Sei alguns cuidados básicos</label>
+          <label><input type="radio" name="q16" value="3"> Uso com critérios pedagógicos e éticos</label>
+          <label><input type="radio" name="q16" value="4"> Oriento outros docentes sobre uso ético e pedagógico da IA</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Questão Reflexiva</h2>
+        <label for="dificuldades"><strong>17. Quais são suas maiores dificuldades para atuar com EaD na ETAM?</strong></label>
+        <textarea id="dificuldades" rows="5" placeholder="Descreva suas dificuldades, dúvidas ou necessidades de apoio."></textarea>
+      </section>
+    </form>
+
+    <section class="card">
+      <button id="gerarRelatorio" disabled>GERAR RELATÓRIO</button>
+      <button id="limpar">LIMPAR RESPOSTAS</button>
+      <p id="mensagem" class="alerta">Responda todas as perguntas obrigatórias para liberar o relatório.</p>
+    </section>
+
+    <section id="relatorio" class="card resultado">
+      <h2>Relatório Final do Perfil Docente</h2>
+      <p><strong>Docente:</strong> <span id="rNome"></span></p>
+      <p><strong>Área de atuação:</strong> <span id="rArea"></span></p>
+      <p class="score">Pontuação final: <span id="rPontuacao"></span>/100</p>
+      <p class="perfil">Perfil identificado: <span id="rPerfil"></span></p>
+      <p id="rDescricao"></p>
+
+      <h3>Resultado por dimensão</h3>
+      <table>
+        <thead>
+          <tr><th>Dimensão</th><th>Pontuação</th><th>Interpretação</th></tr>
+        </thead>
+        <tbody id="tabelaDimensoes"></tbody>
+      </table>
+
+      <h3>Trilha formativa recomendada</h3>
+      <ul id="rRecomendacoes"></ul>
+
+      <h3>Registro reflexivo do docente</h3>
+      <p id="rDificuldades"></p>
+
+      <button id="imprimir">IMPRIMIR / SALVAR EM PDF</button>
+    </section>
+  </main>
+
+  <script>
+    const totalQuestoes = 16;
+    const pesos = {
+      d1: { qs: ['q1', 'q2'], peso: 10, nome: 'Competências digitais básicas' },
+      d2: { qs: ['q3', 'q4'], peso: 15, nome: 'Uso do Moodle e AVA' },
+      d3: { qs: ['q5', 'q6'], peso: 15, nome: 'Mediação pedagógica online' },
+      d4: { qs: ['q7', 'q8'], peso: 15, nome: 'Metodologias ativas na EPT' },
+      d5: { qs: ['q9', 'q10'], peso: 10, nome: 'Avaliação na EaD' },
+      d6: { qs: ['q11', 'q12'], peso: 10, nome: 'Produção de conteúdo digital' },
+      d7: { qs: ['q13', 'q14'], peso: 15, nome: 'Ensino por competências na EPT' },
+      d8: { qs: ['q15', 'q16'], peso: 10, nome: 'IA aplicada à educação' }
+    };
+
+    const form = document.getElementById('testeForm');
+    const gerarBtn = document.getElementById('gerarRelatorio');
+    const limparBtn = document.getElementById('limpar');
+    const mensagem = document.getElementById('mensagem');
+    const barra = document.getElementById('barra');
+    const progressoTexto = document.getElementById('progressoTexto');
+
+    function contarRespondidas() {
+      let respondidas = 0;
+      for (let i = 1; i <= totalQuestoes; i++) {
+        if (document.querySelector(`input[name="q${i}"]:checked`)) respondidas++;
+      }
+      return respondidas;
+    }
+
+    function atualizarProgresso() {
+      const respondidas = contarRespondidas();
+      const nome = document.getElementById('nomeDocente').value.trim();
+      const area = document.getElementById('areaDocente').value.trim();
+      const percentual = Math.round((respondidas / totalQuestoes) * 100);
+      progressoTexto.textContent = percentual + '%';
+      barra.style.width = percentual + '%';
+
+      if (respondidas === totalQuestoes && nome && area) {
+        gerarBtn.disabled = false;
+        mensagem.textContent = 'Todas as perguntas foram respondidas. O relatório já pode ser gerado.';
+        mensagem.style.color = '#1f8a5b';
+      } else {
+        gerarBtn.disabled = true;
+        mensagem.textContent = 'Responda todas as perguntas obrigatórias e preencha nome/área para liberar o relatório.';
+        mensagem.style.color = '#b42318';
+      }
+    }
+
+    document.addEventListener('change', atualizarProgresso);
+    document.addEventListener('input', atualizarProgresso);
+
+    function valorQuestao(nome) {
+      const marcada = document.querySelector(`input[name="${nome}"]:checked`);
+      return marcada ? Number(marcada.value) : 0;
+    }
+
+    function calcularDimensao(dim) {
+      const soma = dim.qs.reduce((acc, q) => acc + valorQuestao(q), 0);
+      const max = dim.qs.length * 4;
+      return Math.round((soma / max) * dim.peso);
+    }
+
+    function interpretarDimensao(pontos, peso) {
+      const perc = (pontos / peso) * 100;
+      if (perc < 25) return 'Necessita formação inicial';
+      if (perc < 50) return 'Nível básico em desenvolvimento';
+      if (perc < 75) return 'Nível intermediário';
+      return 'Bom domínio da dimensão';
+    }
+
+    function definirPerfil(total) {
+      if (total <= 20) {
+        return {
+          nome: 'Iniciante Digital',
+          desc: 'Docente com pouca familiaridade com EaD e tecnologias educacionais. Necessita acolhimento, apoio individualizado e formação introdutória.'
+        };
+      }
+      if (total <= 40) {
+        return {
+          nome: 'Docente em Transição',
+          desc: 'Docente que já possui contato inicial com recursos digitais, mas ainda precisa desenvolver segurança no planejamento, mediação e avaliação online.'
+        };
+      }
+      if (total <= 60) {
+        return {
+          nome: 'Docente Integrador',
+          desc: 'Docente capaz de utilizar recursos digitais e aplicar algumas estratégias de EaD, necessitando avançar em metodologias ativas, interatividade e avaliação por competências.'
+        };
+      }
+      if (total <= 80) {
+        return {
+          nome: 'Docente Avançado',
+          desc: 'Docente com bom domínio da EaD, capaz de planejar, mediar e avaliar atividades online contextualizadas à EPT.'
+        };
+      }
+      return {
+        nome: 'Docente Inovador / Multiplicador',
+        desc: 'Docente com alta proficiência em EaD, tecnologias digitais e práticas pedagógicas inovadoras. Pode atuar como mentor e multiplicador na ETAM.'
+      };
+    }
+
+    function gerarRecomendacoes(total, resultados) {
+      const lista = [];
+      if (total <= 40) {
+        lista.push('Participar de oficina acolhedora de introdução à EaD e ao Moodle.');
+        lista.push('Realizar formação prática sobre criação de fóruns, tarefas e questionários simples.');
+        lista.push('Receber tutoria individual ou mentoria de um docente mais experiente.');
+      } else if (total <= 60) {
+        lista.push('Aprofundar o uso pedagógico do Moodle com atividades avaliativas e feedback formativo.');
+        lista.push('Criar uma atividade online contextualizada à sua área técnica.');
+        lista.push('Iniciar uso de metodologias ativas, como estudo de caso e sala de aula invertida.');
+      } else if (total <= 80) {
+        lista.push('Desenvolver conteúdos interativos com H5P, lições adaptativas e rubricas.');
+        lista.push('Criar trilhas formativas para militares fora do Rio de Janeiro.');
+        lista.push('Integrar avaliação por competências em situações-problema da EPT militar.');
+      } else {
+        lista.push('Atuar como mentor de docentes iniciantes na EaD.');
+        lista.push('Participar da criação de um banco institucional de objetos digitais da ETAM.');
+        lista.push('Liderar projetos de inovação com IA, trilhas adaptativas e analytics educacional.');
+      }
+
+      for (const key in resultados) {
+        const r = resultados[key];
+        if ((r.pontos / r.peso) < 0.5) {
+          lista.push(`Priorizar capacitação em: ${r.nome}.`);
+        }
+      }
+      return [...new Set(lista)];
+    }
+
+    function gerarRelatorio() {
+      const nome = document.getElementById('nomeDocente').value.trim();
+      const area = document.getElementById('areaDocente').value.trim();
+      const dificuldades = document.getElementById('dificuldades').value.trim() || 'Não informado.';
+
+      let total = 0;
+      const resultados = {};
+      for (const key in pesos) {
+        const pontos = calcularDimensao(pesos[key]);
+        resultados[key] = { nome: pesos[key].nome, pontos, peso: pesos[key].peso };
+        total += pontos;
+      }
+
+      const perfil = definirPerfil(total);
+      document.getElementById('rNome').textContent = nome;
+      document.getElementById('rArea').textContent = area;
+      document.getElementById('rPontuacao').textContent = total;
+      document.getElementById('rPerfil').textContent = perfil.nome;
+      document.getElementById('rDescricao').textContent = perfil.desc;
+      document.getElementById('rDificuldades').textContent = dificuldades;
+
+      const tbody = document.getElementById('tabelaDimensoes');
+      tbody.innerHTML = '';
+      for (const key in resultados) {
+        const r = resultados[key];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.nome}</td><td>${r.pontos}/${r.peso}</td><td>${interpretarDimensao(r.pontos, r.peso)}</td>`;
+        tbody.appendChild(tr);
+      }
+
+      const recomendacoes = gerarRecomendacoes(total, resultados);
+      const ul = document.getElementById('rRecomendacoes');
+      ul.innerHTML = '';
+      recomendacoes.forEach(rec => {
+        const li = document.createElement('li');
+        li.textContent = rec;
+        ul.appendChild(li);
+      });
+
+      document.getElementById('relatorio').style.display = 'block';
+      document.getElementById('relatorio').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    gerarBtn.addEventListener('click', gerarRelatorio);
+
+    limparBtn.addEventListener('click', () => {
+      if (confirm('Deseja limpar todas as respostas?')) {
+        document.getElementById('nomeDocente').value = '';
+        document.getElementById('areaDocente').value = '';
+        document.getElementById('dificuldades').value = '';
+        form.reset();
+        document.getElementById('relatorio').style.display = 'none';
+        atualizarProgresso();
+      }
+    });
+
+    document.getElementById('imprimir').addEventListener('click', () => window.print());
+    atualizarProgresso();
+  </script>
+</body>
+</html>
